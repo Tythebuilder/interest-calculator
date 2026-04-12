@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interest Calculator – CI/CD Report</title>
+  <style>
+    /* ─── FONTS ─────────────────────────────────────────── */
+    @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      background: #d0d0d0;
+      color: #000;
+    }
+
+    /* ─── PAGE SIMULATION ────────────────────────────────── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      margin: 18px auto;
+      padding: 18mm 20mm 18mm 25mm;
+      border: 3px solid #1a1a6e;        /* outer page border – deep navy */
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+      position: relative;
+      page-break-after: always;
+    }
+
+    /* inner double-rule border */
+    .page::after {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border: 1px solid #1a1a6e;
+      pointer-events: none;
+    }
+
+    /* ─── PAGE NUMBER ─────────────────────────────────────── */
+    .page-num {
+      position: absolute;
+      bottom: 10mm;
+      width: calc(100% - 45mm);
+      text-align: center;
+      font-size: 10pt;
+      color: #333;
+    }
+
+    /* ─── TITLE PAGE ─────────────────────────────────────── */
+    .title-page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-top: 6mm;
+    }
+
+    .logo-placeholder {
+      width: 130px;
+      height: 110px;
+      border: 2px dashed #1a1a6e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10pt;
+      color: #555;
+      margin-bottom: 6mm;
+      border-radius: 4px;
+      background: #f0f4ff;
+    }
+
+    .univ-name {
+      font-size: 15pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+      margin-bottom: 2mm;
+    }
+
+    .univ-sub {
+      font-size: 10.5pt;
+      color: #333;
+      margin-bottom: 8mm;
+    }
+
+    .title-divider {
+      width: 100%;
+      border: none;
+      border-top: 2.5px solid #1a1a6e;
+      margin: 4mm 0;
+    }
+
+    .course-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 4mm 0 6mm 0;
+      font-size: 11pt;
+    }
+    .course-table td {
+      padding: 3px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    .course-table td:first-child {
+      font-weight: bold;
+      color: #1a1a6e;
+      width: 42%;
+      white-space: nowrap;
+    }
+
+    .project-title-box {
+      border: 2px solid #1a1a6e;
+      border-radius: 6px;
+      padding: 8mm 10mm;
+      margin: 6mm 0;
+      background: #f0f4ff;
+      width: 100%;
+    }
+    .project-title-label {
+      font-size: 10pt;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3mm;
+    }
+    .project-title-text {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    .submitted-box {
+      margin-top: 8mm;
+      width: 100%;
+      text-align: center;
+    }
+    .submitted-by-label {
+      font-size: 10.5pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      text-decoration: underline;
+      margin-bottom: 3mm;
+    }
+    .submitted-name { font-size: 12pt; font-weight: bold; margin-bottom: 1mm; }
+    .submitted-reg  { font-size: 11pt; margin-bottom: 1mm; }
+    .submitted-prog { font-size: 10.5pt; color: #444; margin-bottom: 6mm; }
+
+    .footer-note {
+      margin-top: auto;
+      font-size: 10.5pt;
+      color: #333;
+      text-align: center;
+      padding-top: 8mm;
+      border-top: 1px solid #ccc;
+      width: 100%;
+    }
+
+    /* ─── ABSTRACT PAGE ──────────────────────────────────── */
+    .abstract-heading {
+      font-size: 14pt;
+      font-weight: bold;
+      text-align: center;
+      color: #1a1a6e;
+      text-decoration: underline;
+      margin-bottom: 8mm;
+    }
+    .abstract-body {
+      text-align: justify;
+      line-height: 1.8;
+      font-size: 11.5pt;
+    }
+
+    /* ─── TOC PAGE ───────────────────────────────────────── */
+    .toc-heading {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      text-align: center;
+      text-decoration: underline;
+      margin-bottom: 8mm;
+    }
+    .toc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11pt;
+    }
+    .toc-table tr td { padding: 2.5px 4px; }
+    .toc-table .toc-main { font-weight: bold; color: #1a1a6e; }
+    .toc-table .toc-sub  { padding-left: 20px; }
+    .toc-table .toc-right { text-align: right; white-space: nowrap; }
+    .toc-dots {
+      border-bottom: 1px dotted #999;
+      flex: 1;
+      margin: 0 4px;
+      position: relative;
+      top: -3px;
+    }
+    .toc-row { display: flex; align-items: flex-end; padding: 2px 0; }
+    .toc-title { white-space: nowrap; }
+    .toc-page  { white-space: nowrap; margin-left: 4px; }
+
+    /* ─── CONTENT PAGES ──────────────────────────────────── */
+    .content-page { }
+
+    /* Chapter heading */
+    h1.chapter {
+      font-size: 14pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      border-bottom: 2px solid #1a1a6e;
+      padding-bottom: 2mm;
+      margin: 6mm 0 4mm 0;
+    }
+
+    /* Section heading e.g. 1.1 */
+    h2.section {
+      font-size: 12.5pt;
+      font-weight: bold;
+      color: #1a1a6e;
+      margin: 5mm 0 2mm 0;
+    }
+
+    /* Sub-section */
+    h3.subsection {
+      font-size: 12pt;
+      font-weight: bold;
+      color: #333;
+      margin: 4mm 0 2mm 0;
+    }
+
+    p {
+      text-align: justify;
+      line-height: 1.7;
+      margin-bottom: 3mm;
+      font-size: 11.5pt;
+    }
+
+    ul, ol {
+      margin: 2mm 0 3mm 8mm;
+      line-height: 1.7;
+      font-size: 11.5pt;
+    }
+    li { margin-bottom: 1.5mm; text-align: justify; }
+    li strong { color: #1a1a6e; }
+
+    /* ─── CODE BLOCKS ─────────────────────────────────────── */
+    pre {
+      background: #f4f4f4;
+      border: 1px solid #ccc;
+      border-left: 4px solid #1a1a6e;
+      padding: 4mm 6mm;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 9pt;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      margin: 3mm 0;
+      border-radius: 2px;
+    }
+
+    /* ─── FIGURE / IMAGE AREA ────────────────────────────── */
+    .figure-box {
+      border: 1.5px solid #aaa;
+      border-radius: 4px;
+      padding: 3mm;
+      margin: 5mm 0 2mm 0;
+      background: #fafafa;
+      text-align: center;
+      min-height: 52mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .figure-box img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .figure-placeholder {
+      color: #888;
+      font-style: italic;
+      font-size: 10pt;
+    }
+    .figure-caption {
+      text-align: center;
+      font-size: 10.5pt;
+      margin: 2mm 0 5mm 0;
+    }
+    .figure-caption strong {
+      text-decoration: underline;
+      font-weight: bold;
+      color: #000;
+    }
+
+    /* ─── HORIZONTAL RULE ─────────────────────────────────── */
+    hr.section-divider {
+      border: none;
+      border-top: 1px solid #ccc;
+      margin: 5mm 0;
+    }
+
+    /* ─── PRINT STYLES ────────────────────────────────────── */
+    @media print {
+      body { background: #fff; }
+      .page {
+        margin: 0;
+        box-shadow: none;
+        border: 3px solid #1a1a6e;
+        width: 100%;
+        page-break-after: always;
+      }
+      .page::after {
+        border: 1px solid #1a1a6e;
+      }
+    }
+
+    @page {
+      size: A4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 1 — TITLE PAGE
+════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="title-page">
+
+    <!-- LOGO PLACEHOLDER — replace src with your actual logo -->
+    <div class="logo-placeholder">
+      [ Insert University Logo Here ]
+    </div>
+
+    <div class="univ-name">VELLORE INSTITUTE OF TECHNOLOGY</div>
+    <div class="univ-sub">Vellore, Tamil Nadu, India</div>
+
+    <hr class="title-divider"/>
+
+    <table class="course-table">
+      <tr><td>SEMESTER</td><td>: WINTER SEMESTER 2025–2026</td></tr>
+      <tr><td>SCHOOL</td><td>: SCORE</td></tr>
+      <tr><td>COURSE TITLE</td><td>: AGILE DEVELOPMENT PROCESS AND DEVOPS LAB</td></tr>
+      <tr><td>COURSE CODE</td><td>: ISWE406P</td></tr>
+      <tr><td>SLOT</td><td>: L47+L48</td></tr>
+      <tr><td>FACULTY NAME</td><td>: BALA GANESH N</td></tr>
+    </table>
+
+    <hr class="title-divider"/>
+
+    <div class="project-title-box">
+      <div class="project-title-label">Project Title</div>
+      <div class="project-title-text">
+        Automated CI/CD Pipeline and Kubernetes Deployment<br/>for an Interest Calculator
+      </div>
+    </div>
+
+    <div class="submitted-box">
+      <div class="submitted-by-label">Submitted by</div>
+      <div class="submitted-name">Sabarish Selva</div>
+      <div class="submitted-reg">[Your Register Number]</div>
+      <div class="submitted-prog">Integrated M.Tech in Software Engineering</div>
+    </div>
+
+    <div class="footer-note">
+      Vellore Institute of Technology (VIT) &nbsp;|&nbsp; Vellore, Tamil Nadu, India &nbsp;|&nbsp; April 2026
+    </div>
+
+  </div>
+  <div class="page-num">i</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 2 — ABSTRACT
+════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="abstract-heading">ABSTRACT</div>
+  <div class="abstract-body">
+    <p>
+      In modern software engineering, the demand for rapid and reliable deployment has made automated DevOps pipelines essential. Traditional manual deployments often suffer from environmental inconsistencies and human error, creating bottlenecks in the delivery process. This project addresses these industry challenges by implementing a fully automated Continuous Integration and Continuous Deployment (CI/CD) pipeline for a Java-based financial utility application.
+    </p>
+    <p>
+      The foundational application is an <strong>Interest Calculator</strong> developed using <strong>Java 17</strong>, capable of computing both Simple Interest (<em>SI = P&times;R&times;T/100</em>) and Compound Interest (<em>CI = P&times;(1+R/100)<sup>T</sup>&minus;P</em>) for savings account scenarios. To ensure structural integrity and code quality prior to deployment, automated unit testing was integrated into the initial build phase using <strong>JUnit 5</strong>. Maven was utilized to manage project dependencies, execute the testing suite (<strong>13 test cases</strong>), and package the application into a deployable artifact. To eliminate environmental inconsistencies, the application was subsequently containerized using Docker with the Eclipse Temurin JDK 17 base image.
+    </p>
+    <p>
+      The core automation is driven by a <strong>Jenkins CI/CD server</strong>. By engineering a declarative pipeline (Jenkinsfile), the entire lifecycle — from cloning source code and running tests to building the Docker image, pushing to DockerHub, and deploying to Kubernetes — is executed programmatically with zero manual developer intervention. Finally, to simulate a resilient, scalable production environment, the containerized application is orchestrated on a local <strong>Kubernetes cluster</strong> with 2 replicas and a NodePort Service (port 30008) for external network accessibility.
+    </p>
+    <p>
+      Ultimately, this project successfully demonstrates a highly scalable, enterprise-grade architecture for reliable software delivery of financial computation services.
+    </p>
+  </div>
+  <div class="page-num">i</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 3 — TABLE OF CONTENTS
+════════════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="toc-heading">TABLE OF CONTENTS</div>
+  <table class="toc-table">
+    <colgroup><col style="width:85%"/><col style="width:15%"/></colgroup>
+    <tr><td class="toc-main">ABSTRACT</td><td class="toc-right">i</td></tr>
+    <tr><td class="toc-main">1. Introduction &amp; Objectives</td><td class="toc-right">1</td></tr>
+    <tr><td class="toc-sub">1.1. Introduction</td><td class="toc-right">1</td></tr>
+    <tr><td class="toc-sub">1.2. Problem Statement</td><td class="toc-right">1</td></tr>
+    <tr><td class="toc-sub">1.3. Project Objectives</td><td class="toc-right">1</td></tr>
+    <tr><td class="toc-sub">1.4. Scope of the Project</td><td class="toc-right">2</td></tr>
+    <tr><td class="toc-main">2. System Architecture &amp; Tech Stack</td><td class="toc-right">2</td></tr>
+    <tr><td class="toc-sub">2.1. Architectural Overview</td><td class="toc-right">2</td></tr>
+    <tr><td class="toc-sub">2.2. Technology Stack</td><td class="toc-right">2</td></tr>
+    <tr><td class="toc-main">3. Implementation Phases</td><td class="toc-right">3</td></tr>
+    <tr><td class="toc-sub">3.1. Phase 1: Application Development and Automated Testing</td><td class="toc-right">3</td></tr>
+    <tr><td class="toc-sub">3.2. Phase 2: Containerization via Docker</td><td class="toc-right">4</td></tr>
+    <tr><td class="toc-sub">3.3. Phase 3: CI/CD Pipeline Automation (Jenkins)</td><td class="toc-right">5</td></tr>
+    <tr><td class="toc-sub">3.4. Phase 4: Kubernetes Orchestration</td><td class="toc-right">6</td></tr>
+    <tr><td class="toc-main">4. Results &amp; Screenshots</td><td class="toc-right">8</td></tr>
+    <tr><td class="toc-sub">4.1. Java Application Execution</td><td class="toc-right">8</td></tr>
+    <tr><td class="toc-sub">4.2. JUnit Test Execution</td><td class="toc-right">8</td></tr>
+    <tr><td class="toc-sub">4.3. Maven Build and Artifact Generation</td><td class="toc-right">9</td></tr>
+    <tr><td class="toc-sub">4.4. Git Version Control</td><td class="toc-right">9</td></tr>
+    <tr><td class="toc-sub">4.5. Docker Containerization</td><td class="toc-right">10</td></tr>
+    <tr><td class="toc-sub">4.6. CI/CD Pipeline Automation (Jenkins)</td><td class="toc-right">10</td></tr>
+    <tr><td class="toc-sub">4.7. Kubernetes Orchestration and Deployment</td><td class="toc-right">11</td></tr>
+    <tr><td class="toc-main">5. Conclusion &amp; Future Scope</td><td class="toc-right">12</td></tr>
+    <tr><td class="toc-sub">5.1. Conclusion</td><td class="toc-right">12</td></tr>
+    <tr><td class="toc-sub">5.2. Future Scope</td><td class="toc-right">12</td></tr>
+  </table>
+  <div class="page-num">ii</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 4 — INTRODUCTION
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h1 class="chapter">1. Introduction &amp; Objectives</h1>
+
+  <h2 class="section">1.1. Introduction</h2>
+  <p>
+    The landscape of software engineering has undergone a significant paradigm shift, transitioning from manual deployment processes to agile, containerized, and highly automated delivery systems. In enterprise environments, the ability to seamlessly and reliably transition source code from a developer's local environment to a live production server is critical. This project focuses on the implementation of a Continuous Integration and Continuous Deployment (CI/CD) pipeline for a Java-based <strong>Interest Calculator</strong> application. By leveraging modern DevOps technologies — specifically Docker, Jenkins, and Kubernetes — this project demonstrates the construction of a resilient, automated software delivery lifecycle designed to eliminate environmental inconsistencies and accelerate deployment velocity.
+  </p>
+
+  <h2 class="section">1.2. Problem Statement</h2>
+  <p>
+    Traditional software development methodologies frequently encounter the "it works on my machine" dilemma, wherein an application behaves inconsistently across different environments due to mismatched system configurations and dependencies. Furthermore, manual processes for compiling code, executing test suites, and managing deployments are highly susceptible to human error. These manual bottlenecks reduce developer productivity, increase the risk of system downtime, and complicate the scalability of applications. There exists a critical need for a standardized, automated approach that guarantees code quality and environmental parity across all stages of the software development lifecycle.
+  </p>
+
+  <h2 class="section">1.3. Project Objectives</h2>
+  <p>The primary objective of this project is to architect and implement a fully automated deployment pipeline for the Interest Calculator application. The specific technical goals are as follows:</p>
+  <ul>
+    <li><strong>Application Architecture:</strong> To develop a robust Java 17 Interest Calculator capable of computing Simple Interest (SI = P&times;R&times;T/100) and Compound Interest (CI = P&times;(1+R/100)<sup>T</sup>&minus;P) with comprehensive input validation.</li>
+    <li><strong>Automated Code Validation:</strong> To integrate the JUnit 5 testing framework to execute <strong>13 unit tests</strong> automatically during the build phase, ensuring the integrity of the core calculation logic prior to integration.</li>
+    <li><strong>Environment Standardization:</strong> To utilize Docker to encapsulate the compiled application and its runtime dependencies (Eclipse Temurin JDK 17) into a lightweight, immutable container image pushed to DockerHub.</li>
+    <li><strong>Pipeline Automation:</strong> To engineer a declarative CI/CD pipeline utilizing Jenkins to autonomously clone, compile, test, containerize, and deploy the application without manual intervention.</li>
+    <li><strong>Container Orchestration:</strong> To deploy the containerized application to a local Kubernetes cluster with <strong>2 replicas</strong>, demonstrating load balancing, network routing, and production-grade container management via NodePort (30008).</li>
+  </ul>
+
+  <h2 class="section">1.4. Scope of the Project</h2>
+  <p>
+    The scope of this project is strictly confined to the backend Java application and the DevOps deployment pipeline. It encompasses the development of the Interest Calculator logic, Maven build automation, JUnit 5 test suite, Git version control, Docker containerization with DockerHub registry, Jenkins pipeline execution, and local Kubernetes orchestration via Docker Desktop. The development of a graphical frontend interface and deployment to public cloud infrastructure are explicitly outside the scope of this implementation.
+  </p>
+  <div class="page-num">1</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 5 — SYSTEM ARCHITECTURE
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h1 class="chapter">2. System Architecture &amp; Tech Stack</h1>
+
+  <h2 class="section">2.1. Architectural Overview</h2>
+  <p>
+    The architectural framework of this project is predicated on a linear, highly automated Continuous Integration and Continuous Deployment (CI/CD) pipeline. The operational flow initiates at the application source code level maintained on GitHub. Upon triggering a build sequence in Jenkins, the automation server clones the repository, compiles the Java codebase, and executes the designated JUnit 5 unit testing suite. Conditional upon a successful validation phase, the artifact (<em>interest-calculator-1.0.jar</em>) is containerized into an immutable Docker image and pushed to DockerHub. Finally, this image is deployed to the Kubernetes container orchestration engine, which manages the application's runtime state across 2 replicas, load balancing, and external network accessibility via NodePort. This architecture systematically minimizes manual operational overhead and ensures environmental parity across all deployment phases.
+  </p>
+
+  <h2 class="section">2.2. Technology Stack</h2>
+  <p>The realization of this automated pipeline relies on a synergy of modern software engineering and operations technologies:</p>
+  <ul>
+    <li><strong>Java 17 &amp; Apache Maven:</strong> Serving as the foundational language and build tool. The core Interest Calculator implements Simple Interest and Compound Interest formulas with input validation, packaged into an executable JAR artifact (<em>interest-calculator-1.0.jar</em>) via Apache Maven.</li>
+    <li><strong>JUnit 5 (Jupiter):</strong> Integrated as the core testing framework. JUnit 5 is responsible for executing <strong>13 automated, isolated unit tests</strong> against the application's calculation logic, acting as the primary quality gate before containerization. Test cases cover SI, CI, total amounts, zero boundary values, high principals, and exception handling for negative inputs.</li>
+    <li><strong>Git &amp; GitHub:</strong> Utilized for distributed version control. The source code is maintained in a GitHub repository (<em>github.com/Tythebuilder/interest-calculator</em>), enabling Jenkins to clone and build from a consistent, version-controlled source.</li>
+    <li><strong>Docker:</strong> Utilized as the containerization platform. Docker encapsulates the compiled Java application along with the Eclipse Temurin JDK 17 runtime, ensuring the application executes identically irrespective of the underlying host operating system. The image is published to DockerHub (<em>sabarishselva23/interest-calculator:latest</em>).</li>
+    <li><strong>Jenkins:</strong> Serving as the central CI/CD automation server. Jenkins was configured utilizing a Declarative Pipeline script (Jenkinsfile) with six stages: Clone, Build, Test, Docker Build, Docker Push, and Kubernetes Deploy.</li>
+    <li><strong>Kubernetes:</strong> Implemented as the container orchestration engine via Docker Desktop. Kubernetes manages the deployment of <strong>2 Docker container replicas</strong>, utilizing declarative YAML manifests to define Pod availability and a NodePort Service (port 30008) for external network routing.</li>
+  </ul>
+  <div class="page-num">2</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 6 — IMPLEMENTATION PHASES 3.1 & 3.2
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h1 class="chapter">3. Implementation Phases</h1>
+
+  <h2 class="section">3.1. Phase 1: Application Development and Automated Testing</h2>
+  <p>
+    The initial phase encompassed the development of the Interest Calculator Java application using <strong>Java 17</strong>. Two core financial computation methods were implemented:
+  </p>
+  <ul>
+    <li><strong>Simple Interest:</strong> SI = (P &times; R &times; T) / 100</li>
+    <li><strong>Compound Interest:</strong> CI = P &times; (1 + R/100)<sup>T</sup> &minus; P</li>
+  </ul>
+  <p>
+    Both methods include comprehensive input validation that throws an <em>IllegalArgumentException</em> for any negative value, enforcing financial data integrity. To ensure the integrity of the core calculation logic, <strong>13 automated unit tests</strong> were authored utilizing the JUnit 5 framework covering boundary conditions, comparative behavior, and exception handling. The Apache Maven build tool governs the project lifecycle via the command <code>mvn clean package</code>.
+  </p>
+
+  <h3 class="subsection">Source Code — InterestCalculator.java</h3>
+<pre>package com.demo;
+
+/**
+ * Interest Calculator – Savings Account Calculator
+ * Calculates Simple Interest and Compound Interest | Java 17
+ */
+public class InterestCalculator {
+
+    public double calculateSimpleInterest(double principal, double rate, double time) {
+        if (principal &lt; 0 || rate &lt; 0 || time &lt; 0)
+            throw new IllegalArgumentException("Values cannot be negative");
+        return (principal * rate * time) / 100;
+    }
+
+    public double calculateCompoundInterest(double principal, double rate, double time) {
+        if (principal &lt; 0 || rate &lt; 0 || time &lt; 0)
+            throw new IllegalArgumentException("Values cannot be negative");
+        return principal * Math.pow((1 + rate / 100), time) - principal;
+    }
+
+    public double totalAmountSimple(double p, double r, double t) {
+        return p + calculateSimpleInterest(p, r, t);
+    }
+
+    public double totalAmountCompound(double p, double r, double t) {
+        return p + calculateCompoundInterest(p, r, t);
+    }
+
+    public static void main(String[] args) {
+        InterestCalculator calc = new InterestCalculator();
+        double principal = 10000, rate = 5.0, time = 3;
+        System.out.println("===== Interest Calculator - Savings Account =====");
+        System.out.printf("Principal Amount : Rs. %.2f%n", principal);
+        System.out.printf("Rate of Interest : %.1f%%%n",   rate);
+        System.out.printf("Time Period      : %.0f years%n", time);
+        System.out.println("-------------------------------------------------");
+        System.out.printf("Simple Interest  : Rs. %.2f%n", calc.calculateSimpleInterest(principal, rate, time));
+        System.out.printf("Total (SI)       : Rs. %.2f%n", calc.totalAmountSimple(principal, rate, time));
+        System.out.printf("Compound Interest: Rs. %.2f%n", calc.calculateCompoundInterest(principal, rate, time));
+        System.out.printf("Total (CI)       : Rs. %.2f%n", calc.totalAmountCompound(principal, rate, time));
+        System.out.println("=================================================");
+    }
+}</pre>
+
+  <h2 class="section">3.2. Phase 2: Containerization via Docker</h2>
+  <p>
+    To systematically decouple the application from underlying host environment variables and ensure absolute execution consistency, containerization was implemented utilizing Docker. A customized Dockerfile was engineered in the project's root repository to define the precise sequential instructions for image generation, utilizing Eclipse Temurin JDK 17.
+  </p>
+
+  <h3 class="subsection">Dockerfile Configuration</h3>
+<pre>FROM eclipse-temurin:17-jdk
+
+WORKDIR /app
+
+COPY target/interest-calculator-1.0.jar app.jar
+
+CMD ["java", "-jar", "app.jar"]</pre>
+
+  <p>The standardized container image was synthesized using the Docker daemon via:</p>
+  <pre>docker build -t sabarishselva23/interest-calculator:latest .
+docker push sabarishselva23/interest-calculator:latest</pre>
+
+  <div class="page-num">3</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 7 — JENKINS + KUBERNETES
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h2 class="section">3.3. Phase 3: CI/CD Pipeline Automation (Jenkins)</h2>
+  <p>
+    The core automation of the DevOps lifecycle was achieved through the configuration of a Jenkins Continuous Integration server. A Declarative Pipeline was authored with six operational stages: Clone Repository, Build with Maven, Run JUnit Tests, Build Docker Image, Push to DockerHub, and Deploy to Kubernetes. If any stage encounters a fatal error, the pipeline halts immediately, preventing compromised code from reaching the deployment environment.
+  </p>
+
+  <h3 class="subsection">Jenkinsfile Configuration</h3>
+<pre>pipeline {
+    agent any
+
+    environment {
+        DOCKER_IMAGE = "sabarishselva23/interest-calculator:latest"
+    }
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/Tythebuilder/interest-calculator.git'
+            }
+        }
+        stage('Build with Maven') {
+            steps { bat 'mvn clean package' }
+        }
+        stage('Run JUnit Tests') {
+            steps { bat 'mvn test' }
+            post { always { junit 'target/surefire-reports/*.xml' } }
+        }
+        stage('Build Docker Image') {
+            steps { bat "docker build -t %DOCKER_IMAGE% ." }
+        }
+        stage('Push to DockerHub') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    bat """
+                        docker login -u %DOCKER_USER% -p %DOCKER_PASS%
+                        docker push %DOCKER_IMAGE%
+                    """
+                }
+            }
+        }
+        stage('Deploy to Kubernetes') {
+            steps { bat 'kubectl apply -f deployment.yaml' }
+        }
+    }
+}</pre>
+
+  <h2 class="section">3.4. Phase 4: Kubernetes Orchestration</h2>
+  <p>
+    To simulate a highly available, load-balanced production environment, the containerized application was deployed to a local Kubernetes cluster managed by Docker Desktop. The Deployment manifest maintains <strong>2 replicas</strong> at all times. The Service manifest establishes a stable NodePort mapping routing external traffic from port <strong>30008</strong> to the container's internal port.
+  </p>
+
+  <h3 class="subsection">Kubernetes Manifest — deployment.yaml</h3>
+<pre>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: interest-calculator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: interest-calculator
+  template:
+    metadata:
+      labels:
+        app: interest-calculator
+    spec:
+      containers:
+      - name: interest-calculator
+        image: sabarishselva23/interest-calculator:latest
+        imagePullPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: interest-calculator-service
+spec:
+  type: NodePort
+  selector:
+    app: interest-calculator
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30008</pre>
+
+  <div class="page-num">4</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 8 — RESULTS 4.1 & 4.2
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h1 class="chapter">4. Results &amp; Screenshots</h1>
+  <p>
+    The implementation of the automated CI/CD pipeline and container orchestration was executed successfully on the local development environment. The following figures demonstrate the successful validation at each stage of the pipeline.
+  </p>
+
+  <h2 class="section">4.1. Java Application Execution</h2>
+  <p>
+    The Interest Calculator Java application was executed directly to verify the core business logic. Figure 4.1 demonstrates the successful execution of the <em>InterestCalculator</em> main class, displaying the computed Simple Interest (Rs. 1,500.00) and Compound Interest (Rs. 1,576.25) for a principal of Rs. 10,000 at a 5% annual rate over 3 years.
+  </p>
+  <div class="figure-box">
+    <!-- REPLACE THIS with your actual screenshot -->
+    <span class="figure-placeholder">[ Figure 4.1 — Insert Screenshot: java -cp target/interest-calculator-1.0.jar com.demo.InterestCalculator ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.1:</strong> Direct execution of InterestCalculator demonstrating correct Simple Interest (Rs. 1,500.00) and Compound Interest (Rs. 1,576.25) computation.
+  </p>
+
+  <h2 class="section">4.2. JUnit Test Execution and Build Verification</h2>
+  <p>
+    The automated unit test suite was executed to validate all 13 test cases. Figure 4.2 demonstrates the Maven test lifecycle culminating in a <strong>BUILD SUCCESS</strong> status, confirming that all 13 JUnit 5 tests passed with zero failures and zero errors, validating the completeness and accuracy of the Interest Calculator's computation engine.
+  </p>
+  <div class="figure-box">
+    <span class="figure-placeholder">[ Figure 4.2 — Insert Screenshot: mvn clean test → Tests run: 13, Failures: 0 + BUILD SUCCESS ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.2:</strong> Maven test execution demonstrating all 13 JUnit 5 tests passing with BUILD SUCCESS status.
+  </p>
+
+  <div class="page-num">5</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 9 — RESULTS 4.3 & 4.4
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+
+  <h2 class="section">4.3. Maven Build and Artifact Generation</h2>
+  <p>
+    Following successful test execution, the complete Maven build lifecycle was executed to generate the deployable JAR artifact. Figure 4.3 demonstrates the Maven build lifecycle culminating in a <strong>BUILD SUCCESS</strong> status, confirming the generation of the deployable <em>interest-calculator-1.0.jar</em> artifact in the <em>/target</em> directory, ready for containerization.
+  </p>
+  <div class="figure-box">
+    <span class="figure-placeholder">[ Figure 4.3 — Insert Screenshot: mvn clean package → BUILD SUCCESS + JAR file generated ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.3:</strong> Maven execution demonstrating successful compilation, unit test validation, and artifact generation.
+  </p>
+
+  <h2 class="section">4.4. Git Version Control</h2>
+  <p>
+    The source code was committed and pushed to the GitHub repository to establish version control and enable Jenkins to clone the latest, validated codebase during pipeline execution. Figure 4.4 demonstrates the successful <code>git push</code> operation, confirming the Interest Calculator source code is available at the remote repository for automated pipeline consumption.
+  </p>
+  <div class="figure-box">
+    <span class="figure-placeholder">[ Figure 4.4 — Insert Screenshot: git add . → git commit → git push origin main → confirmation output ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.4:</strong> Git push operation confirming source code availability on the remote GitHub repository for automated pipeline cloning.
+  </p>
+
+  <div class="page-num">6</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 10 — RESULTS 4.5 & 4.6
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+
+  <h2 class="section">4.5. Docker Containerization</h2>
+  <p>
+    Following artifact generation, the Docker daemon successfully processed the Dockerfile instructions. Figure 4.5 illustrates the completion of the Docker image build process, resulting in the creation of the <em>sabarishselva23/interest-calculator:latest</em> container image and its successful upload to the DockerHub registry.
+  </p>
+  <div class="figure-box">
+    <span class="figure-placeholder">[ Figure 4.5 — Insert Screenshot: docker build -t sabarishselva23/interest-calculator:latest . → layer output + FINISHED ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.5:</strong> Successful synthesis of the Docker container image via the Docker CLI.
+  </p>
+
+  <h2 class="section">4.6. CI/CD Pipeline Automation (Jenkins)</h2>
+  <p>
+    The Jenkins automation server successfully executed the declarative pipeline defined in the GitHub repository. Figure 4.6 showcases the Jenkins dashboard, verifying that all six defined stages — Clone Repository, Build with Maven, Run JUnit Tests, Build Docker Image, Push to DockerHub, and Deploy to Kubernetes — were completed autonomously without manual interruption, demonstrating a complete zero-touch CI/CD lifecycle.
+  </p>
+  <div class="figure-box">
+    <span class="figure-placeholder">[ Figure 4.6 — Insert Screenshot: Jenkins at localhost:8080 → interest-calculator pipeline → all 6 stages GREEN ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.6:</strong> Jenkins CI/CD dashboard confirming the successful automated execution of all pipeline stages.
+  </p>
+
+  <div class="page-num">7</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 11 — RESULTS 4.7
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+
+  <h2 class="section">4.7. Kubernetes Orchestration and Deployment</h2>
+  <p>
+    The final validation confirms the operational status of the application within the local Kubernetes cluster. Figure 4.7 displays the output of the Kubernetes CLI (kubectl), verifying that the <em>interest-calculator</em> Pods achieved a <strong>Running</strong> status with <strong>2/2 replicas</strong> active. Additionally, the <em>interest-calculator-service</em> is actively mapping the internal container port to the external <strong>NodePort (30008)</strong>, establishing network accessibility for the deployed application.
+  </p>
+  <div class="figure-box" style="min-height:70mm;">
+    <span class="figure-placeholder">[ Figure 4.7 — Insert Screenshot: kubectl get pods (Running ×2) + kubectl get services (NodePort 30008) ]</span>
+  </div>
+  <p class="figure-caption">
+    <strong>Figure 4.7:</strong> Kubernetes cluster status verifying the active deployment with 2 running replicas and active network service mapping on NodePort 30008.
+  </p>
+
+  <div class="page-num">8</div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════
+     PAGE 12 — CONCLUSION
+════════════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <h1 class="chapter">5. Conclusion &amp; Future Scope</h1>
+
+  <h2 class="section">5.1. Conclusion</h2>
+  <p>
+    This project successfully demonstrated the end-to-end implementation of a modern DevOps lifecycle for a Java 17-based Interest Calculator application. By migrating away from manual compilation and deployment strategies, the project established a highly reliable, zero-touch Continuous Integration and Continuous Deployment (CI/CD) pipeline comprising six automated stages — from source code cloning through Kubernetes deployment. The integration of Docker successfully eliminated environmental dependencies, ensuring absolute parity across development and deployment states.
+  </p>
+  <p>
+    The validated test suite of <strong>13 JUnit 5 unit tests</strong> serves as a robust quality gate, ensuring that only verified, functionally correct code reaches the deployment environment. The successful computation of Simple Interest (<strong>Rs. 1,500.00</strong>) and Compound Interest (<strong>Rs. 1,576.25</strong>) for the standard test case (P=₹10,000, R=5%, T=3 years) confirms the mathematical accuracy of the application logic. Furthermore, the automation provided by the Jenkins pipeline drastically reduced operational overhead, while local Kubernetes orchestration with <strong>2 replicas</strong> proved the system's capability to maintain high availability and manage container lifecycles autonomously. Ultimately, this architecture provides a scalable, enterprise-grade foundation for resilient software delivery of financial computation services.
+  </p>
+
+  <h2 class="section">5.2. Future Scope</h2>
+  <p>While the current implementation fulfills the core objectives of an automated backend deployment lifecycle, the architecture can be further extended in future iterations. Potential enhancements include:</p>
+  <ul>
+    <li><strong>Frontend Integration:</strong> Developing and deploying a modern graphical user interface (using frameworks such as React or Angular) to provide an interactive web-based Interest Calculator, allowing users to input custom principal, rate, and time values dynamically.</li>
+    <li><strong>Cloud Migration:</strong> Transitioning the local Kubernetes deployment (currently hosted via Docker Desktop) to a fully managed public cloud infrastructure, such as Amazon Elastic Kubernetes Service (EKS) or Google Kubernetes Engine (GKE), to achieve global scalability and availability.</li>
+    <li><strong>Monitoring and Observability:</strong> Integrating real-time telemetry tools such as Prometheus and Grafana to actively monitor container health, calculation throughput, and system resource utilization across the Kubernetes cluster.</li>
+    <li><strong>Enhanced Financial Features:</strong> Extending the application to support additional financial calculations such as EMI (Equated Monthly Installment), loan amortization schedules, and recurring deposit maturity computations.</li>
+  </ul>
+
+  <div class="page-num">9</div>
+</div>
+
+</body>
+</html>

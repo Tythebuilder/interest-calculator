@@ -13,7 +13,6 @@ pipeline {
                     url: 'https://github.com/Tythebuilder/interest-calculator.git'
             }
         }
-
         stage('Build with Maven') {
             steps {
                 bat 'mvn clean package'
