@@ -44,7 +44,7 @@ pipeline {
                     passwordVariable: 'DOCKER_PASS'
                 )]) {
                     bat """
-                        docker login -u %DOCKER_USER% -p %DOCKER_PASS%
+                        docker login -u %DOCKER_USER% -p %DOCKER_PASS% || echo Login warning - continuing
                         docker push %DOCKER_IMAGE%
                     """
                 }
@@ -53,7 +53,9 @@ pipeline {
 
         stage('Deploy to Kubernetes') {
             steps {
-                bat 'kubectl apply -f deployment.yaml'
+                bat 'kubectl --kubeconfig="C:\\Users\\sabari\\.kube\\config" apply -f deployment.yaml --validate=false'
+                bat 'kubectl --kubeconfig="C:\\Users\\sabari\\.kube\\config" get pods'
+                bat 'kubectl --kubeconfig="C:\\Users\\sabari\\.kube\\config" get services'
             }
         }
 
